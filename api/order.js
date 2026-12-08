@@ -1,6 +1,26 @@
 const DEFAULT_TELEGRAM_BOT_TOKEN = "9173760046:AAFt0ExUp57WI70MBjs3QVez2AsCp7r2V6o";
 const DEFAULT_TELEGRAM_CHAT_ID = "-5362567284";
 
+const MATCH_LABELS = {
+  e: "точне",
+  exact: "точне",
+  p: "фразове",
+  phrase: "фразове",
+  b: "широке",
+  broad: "широке",
+};
+
+function cleanAdField(value, maxLength) {
+  if (typeof value !== "string") return "";
+  const text = value.replace(/[\u0000-\u001F\u007F]/g, "").trim();
+  if (!text || text.startsWith("{") || text === "(not set)" || text === "(not provided)") return "";
+  return text.slice(0, maxLength);
+}
+
+function matchLabel(code) {
+  return MATCH_LABELS[code.toLowerCase()] || code;
+}
+
 /**
  * Validate and forward order form submissions to Telegram without exposing the bot token in client JS.
  */
@@ -30,6 +50,10 @@ module.exports = async function handler(req, res) {
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const phone = typeof body.phone === "string" ? body.phone.trim() : "";
   const product = typeof body.product === "string" ? body.product.trim() : "";
+  const keyword = cleanAdField(body.keyword, 200);
+  const matchtype = cleanAdField(body.matchtype, 20);
+  const campaign = cleanAdField(body.campaign, 200);
+  const fromGoogleAds = body.fromGoogleAds === true;
 
   const phoneDigits = phone.replace(/\D/g, "");
   if (!name || name.length > 100) {
@@ -45,13 +69,23 @@ module.exports = async function handler(req, res) {
   const token = process.env.TELEGRAM_BOT_TOKEN || DEFAULT_TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID || DEFAULT_TELEGRAM_CHAT_ID;
 
-  const text = [
+  const lines = [
     "🖼 Нова заявка на картину — Podarunok",
     "",
     `👤 Ім'я: ${name}`,
     `📞 Телефон: ${phone}`,
     `🎨 Обрана картина: ${product}`,
-  ].join("\n");
+  ];
+
+  if (keyword) {
+    lines.push(`🔑 Ключове слово: ${keyword}`);
+    if (matchtype) lines.push(`🎯 Відповідність: ${matchLabel(matchtype)}`);
+    if (campaign) lines.push(`📣 Кампанія: ${campaign}`);
+  } else if (fromGoogleAds) {
+    lines.push("🔑 Ключове слово: не передано з Google Ads");
+  }
+
+  const text = lines.join("\n");
 
   try {
     const tgRes = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
