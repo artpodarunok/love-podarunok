@@ -1,0 +1,147 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="assets/styles-Bolbdqb4.css"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&amp;family=Playfair+Display:ital,wght@0,700;1,600&amp;display=swap"/><title>Дякуємо за заявку — Podarunok</title><meta name="description" content="Дякуємо за заявку! Ми скоро зв'яжемося з вами."/><meta property="og:title" content="Дякуємо за заявку — Podarunok"/><meta property="og:description" content="Ми скоро зв'яжемося з вами."/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary"/><meta name="robots" content="noindex, follow"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="icon" href="favicon.ico" type="image/x-icon"/><script>window.consentAskEverywhere = false;
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+var outsideConsentRegions = window.consentAskEverywhere === true ? "denied" : "granted";
+gtag("consent", "default", {
+  ad_storage: outsideConsentRegions,
+  ad_user_data: outsideConsentRegions,
+  ad_personalization: outsideConsentRegions,
+});
+gtag("consent", "default", {
+  ad_storage: "denied",
+  ad_user_data: "denied",
+  ad_personalization: "denied",
+  wait_for_update: 500,
+  region:
+    "AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE,IS,LI,NO,GB,CH,RE,GP,MQ,GF,YT,MF,AX,CA-QC".split(
+      ",",
+    ),
+});
+(function () {
+  var signals = {
+    advertising: ["ad_storage", "ad_user_data", "ad_personalization"],
+  };
+  for (var purpose in signals) {
+    var choice = null;
+    try {
+      var saved = JSON.parse(localStorage.getItem("cookie_consent_" + purpose) || "null");
+      if (
+        saved &&
+        (saved.choice === "denied" || (saved.choice === "granted" && Date.now() - saved.at < 365 * 86400000))
+      ) {
+        choice = saved.choice;
+      }
+    } catch (e) {}
+    if (navigator.globalPrivacyControl === true) choice = "denied";
+    if (!choice) continue;
+    var update = {};
+    signals[purpose].forEach(function (signal) {
+      update[signal] = choice;
+    });
+    gtag("consent", "update", update);
+  }
+})();
+</script></head><body class="min-h-screen flex flex-col bg-background text-foreground"><div class="bg-primary py-2 text-center text-sm font-semibold text-primary-foreground">Ескіз картини — безкоштовно 🎁 Доставка по Україні за 1-3 дні</div><header class="sticky top-0 z-20 border-b bg-background/90 backdrop-blur"><div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4"><a href="index.html" class="font-display text-2xl font-bold">Podarunok<span class="text-primary">.</span></a><a href="index.html" class="rounded-full border-2 border-foreground px-5 py-2 text-sm font-bold">На головну</a></div></header><main class="flex-1 flex items-center justify-center px-5 py-16"><div class="w-full max-w-lg rounded-3xl bg-card p-8 text-center shadow-xl"><div class="mx-auto mb-6 flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-7 w-7" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div><h1 class="text-4xl font-bold">Дякуємо за заявку!</h1><p class="mt-4 text-lg text-muted-foreground">Ми отримали ваше замовлення та зв'яжемося з вами найближчим часом, щоб отримати фото і підготувати безкоштовний ескіз.</p><p id="selected-product" class="mt-4 hidden rounded-2xl bg-secondary px-4 py-3 text-sm font-semibold"></p><div class="mt-6 rounded-2xl bg-secondary p-6 text-left text-sm space-y-2"><p class="font-semibold">Що далі:</p><p class="text-muted-foreground">1. Менеджер напише або зателефонує вам для узгодження фото та деталей.</p><p class="text-muted-foreground">2. Ви отримаєте безкоштовний макет картини перед виготовленням.</p><p class="text-muted-foreground">3. Доставка Новою поштою по Україні займає 1-3 дні або самовивіз у м. Чернігів.</p></div><div class="mt-8 flex flex-wrap justify-center gap-3"><a href="index.html" class="inline-flex items-center justify-center rounded-full bg-primary px-8 py-4 font-bold text-primary-foreground shadow-lg">Повернутися на головну</a></div></div></main><footer class="border-t py-12"><div class="mx-auto flex max-w-6xl flex-col gap-4 px-5 md:flex-row md:items-center md:justify-between"><div class="font-display text-2xl font-bold">Podarunok<span class="text-primary">.</span></div><a href="mailto:artpodarunokua@gmail.com" class="font-semibold">artpodarunokua@gmail.com</a><a class="text-sm underline" href="privacy.html">Конфіденційність</a><span class="text-muted-foreground">м. Чернігів · Нова пошта по всій Україні</span></div></footer><script>(function () {
+  try {
+    var product = sessionStorage.getItem("podarunok_last_product");
+    if (product) {
+      var el = document.getElementById("selected-product");
+      if (el) {
+        el.textContent = "Обрано: " + product;
+        el.classList.remove("hidden");
+      }
+      sessionStorage.removeItem("podarunok_last_product");
+    }
+  } catch (e) {}
+
+  var pending = null;
+  try {
+    var raw = sessionStorage.getItem("podarunok_pending_conversion");
+    if (raw) {
+      pending = JSON.parse(raw);
+      sessionStorage.removeItem("podarunok_pending_conversion");
+    }
+  } catch (e) {}
+
+  var EEA_COUNTRIES = "AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE,IS,LI,NO,GB,CH,RE,GP,MQ,GF,YT,MF,AX,CA".split(",");
+
+  function getSavedChoice() {
+    if (navigator.globalPrivacyControl === true) return "denied";
+    try {
+      var saved = JSON.parse(localStorage.getItem("cookie_consent_advertising") || "null");
+      if (!saved || (saved.choice !== "granted" && saved.choice !== "denied") || typeof saved.at !== "number") return null;
+      var maxAgeDays = saved.choice === "granted" ? 365 : 183;
+      if (saved.choice === "granted" && Date.now() - saved.at >= maxAgeDays * 86400000) return null;
+      return saved.choice;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function isConsentRequired() {
+    if (window.consentAskEverywhere === true) return true;
+    try {
+      var res = await fetch("/cdn-cgi/trace", { signal: AbortSignal.timeout(2000) });
+      if (!res.ok) return true;
+      var text = await res.text();
+      var hostMatch = text.match(/^h=(.+)$/m);
+      var host = hostMatch && hostMatch[1] ? hostMatch[1].trim().toLowerCase().replace(/:\d+$/, "") : "";
+      if (host !== location.hostname) return true;
+      var locMatch = text.match(/^loc=([A-Z0-9]{2})$/m);
+      var loc = locMatch && locMatch[1] ? locMatch[1] : "";
+      return !loc || loc === "XX" || loc === "T1" || EEA_COUNTRIES.indexOf(loc) !== -1;
+    } catch (e) {
+      return true;
+    }
+  }
+
+  async function isAdvertisingPermitted() {
+    var choice = getSavedChoice();
+    if (choice !== null) return choice === "granted";
+    var required = await isConsentRequired();
+    var after = getSavedChoice();
+    return after === null ? !required : after === "granted";
+  }
+
+  function loadAdsTags() {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    gtag("consent", "update", {
+      ad_storage: "granted",
+      ad_user_data: "granted",
+      ad_personalization: "granted",
+    });
+    if (!document.querySelector("script[data-google-ads]")) {
+      gtag("set", "developer_id.dZjgwMW", true);
+      gtag("js", new Date());
+      gtag("config", "AW-18592515922");
+      var adsScript = document.createElement("script");
+      adsScript.src = "https://www.googletagmanager.com/gtag/js?id=AW-18592515922";
+      adsScript.async = true;
+      adsScript.dataset.googleAds = "";
+      document.head.appendChild(adsScript);
+    }
+    if (!document.querySelector("script[data-google-tag-manager]")) {
+      window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+      var gtmScript = document.createElement("script");
+      gtmScript.src = "https://www.googletagmanager.com/gtm.js?id=GTM-TL99Q234";
+      gtmScript.async = true;
+      gtmScript.dataset.googleTagManager = "";
+      document.head.appendChild(gtmScript);
+    }
+  }
+
+  (async function () {
+    if (!await isAdvertisingPermitted()) return;
+    loadAdsTags();
+    if (pending && pending.permitted && pending.id) {
+      gtag("event", "conversion", {
+        send_to: "AW-18592515922/ZR6DCLLB_sYdENKOzaFF",
+        transaction_id: pending.id,
+      });
+    }
+  })();
+})();
+</script></body></html>
