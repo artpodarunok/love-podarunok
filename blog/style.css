@@ -47,3 +47,25 @@
 @media(max-width:650px){.site-head{display:grid;grid-template-columns:1fr auto;gap:.2rem .65rem;padding-block:.55rem}.site-nav{grid-column:1/-1;grid-row:2;justify-content:flex-start;gap:.1rem 1.1rem}.site-nav a{padding-block:.45rem}.site-head .button{grid-column:2;grid-row:1}.wordmark{font-size:1.44rem}.foot-row{align-items:flex-start;flex-direction:column;justify-content:center;padding-block:.6rem}.site-foot nav{justify-content:flex-start}}
 @media(max-width:520px){.guide-grid{grid-template-columns:1fr}.guide-grid .card img{aspect-ratio:4/3}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+
+/* Editorial topics and contextual links. */
+.pod-blog .card-copy h3{font-size:clamp(1.25rem,2.3vw,1.56rem)}
+.topic-nav{display:flex;flex-wrap:wrap;gap:.55rem;margin:1.2rem 0 0}
+.topic-nav a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .9rem;border:1px solid var(--border,#ecd7e1);border-radius:999px;background:var(--card,#fff);font-size:.9rem;font-weight:800}
+.topic-nav a:hover,.topic-nav a:focus-visible{color:var(--primary,#b71965);text-decoration:underline}
+.guide-topic{margin-top:2.5rem;scroll-margin-top:1.25rem}
+.pod-blog .guide-topic h2{margin-bottom:.45rem}
+.topic-description{margin:0;color:var(--muted-foreground,#69495a)}
+.guide-topic .guide-grid{margin-top:1rem}
+.crumbs{flex-wrap:wrap}
+.prose section a,.related-guides a{color:var(--primary,#b71965);font-weight:800;text-decoration:underline;text-underline-offset:.19em}
+.related-guides{padding:1rem 1.35rem;border:1px solid var(--border,#ecd7e1);border-radius:1.15rem;margin-top:2rem;background:var(--card,#fff)}
+.related-guides ul{margin:0;padding-inline-start:1.2rem;list-style:disc}
+.related-guides li+li{margin-top:.3rem}
+.blog-examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:start;margin-top:1.25rem}
+.blog-examples figure{margin:0;min-width:0}
+.blog-examples img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:.95rem}
+.blog-examples img.crop-square{aspect-ratio:1}
+.blog-examples img.crop-wide{aspect-ratio:16/9}
+.blog-examples figcaption{margin-top:.45rem;color:var(--muted-foreground,#69495a);font-size:.85rem}
+@media(max-width:480px){.blog-examples{grid-template-columns:1fr}}
