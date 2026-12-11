@@ -1,0 +1,100 @@
+.pod-contact {
+  position: fixed; z-index: 45;
+  inset-inline-end: max(16px, env(safe-area-inset-right));
+  inset-block-end: calc(56px + env(safe-area-inset-bottom, 0px));
+  font: 600 15px/1.4 Manrope, system-ui, sans-serif;
+  color: #241c20; isolation: isolate;
+}
+.pod-contact__trigger:focus-visible,.pod-contact__channel:focus-visible {
+  outline: 3px solid #7c1a48; outline-offset: 3px;
+}
+.pod-contact__trigger {
+  list-style: none; cursor: pointer; display: flex; align-items: center;
+  gap: 10px; padding: 7px 15px 7px 7px;
+  border-radius: 100px; min-height: 52px; box-sizing: border-box;
+  color: #fff; background: #a4114b;
+  box-shadow: 0 8px 30px #79123955; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pod-contact__trigger::-webkit-details-marker { display: none; }
+.pod-contact__trigger::marker { content: ""; }
+.pod-contact__icon {
+  display: grid; place-items: center; flex: 0 0 38px; height: 38px;
+  border-radius: 50%; background: #ffffff24; position: relative;
+}
+.pod-contact__icon svg { width: 22px; height: 22px; }
+.pod-contact__icon::after {
+  content: ""; position: absolute; pointer-events: none; inset: 1px;
+  border: 2px solid #fff; border-radius: inherit; opacity: 0;
+  animation: pod-contact-pulse 1.8s ease-out 3;
+}
+@keyframes pod-contact-pulse {
+  0%, 12% { transform: scale(.86); opacity: .7; }
+  76%, 100% { transform: scale(1.43); opacity: 0; }
+}
+.pod-contact[open] .pod-contact__trigger { background: #84123f; }
+.pod-contact[open] .pod-contact__icon::after { animation: none; }
+.pod-contact:not([open]) .pod-contact__panel { display: none; }
+.pod-contact__panel {
+  position: absolute; inset-inline-end: 0; inset-block-end: calc(100% + 12px);
+  width: min(288px, calc(100vw - 36px)); box-sizing: border-box;
+  background: #fff; border: 1px solid #f3dce6; border-radius: 22px;
+  box-shadow: 0 12px 42px #36142632; padding: 14px; display: grid; gap: 8px;
+  animation: pod-contact-enter .2s ease-out both; transform-origin: bottom right;
+}
+@keyframes pod-contact-enter { from { opacity: 0; transform: translateY(7px) scale(.98); } to { opacity: 1; transform: none; } }
+.pod-contact__title { margin: 0 0 0 2px; font-size: 17px; font-weight: 800; }
+.pod-contact__hint { margin: -4px 0 3px 2px; color: #62545d; font-size: 13px; }
+.pod-contact__channel {
+  color: inherit; text-decoration: none; display: flex; align-items: center;
+  gap: 10px; min-height: 46px; box-sizing: border-box; border: 1px solid transparent;
+  border-radius: 12px; padding: 8px 12px; font-weight: 800;
+}
+.pod-contact__channel:hover { border-color: #ffffffab; box-shadow: inset 0 0 0 1px #ffffff59; }
+.pod-contact__channel svg { width: 21px; height: 21px; }
+.pod-contact__channel span { margin-inline-start: auto; }
+.pod-contact__channel--tg { color: #fff; background: #0875a8; background: linear-gradient(110deg,#0875a8,#086998); }
+.pod-contact__channel--viber { color: #fff; background: #6c50cb; background: linear-gradient(110deg,#6c50cb,#6441bd); }
+@media (max-width: 480px) {
+  .pod-contact { inset-inline-end: max(12px,env(safe-area-inset-right)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pod-contact__icon::after, .pod-contact__panel { animation: none; }
+}
+.pod-contact {
+  color: var(--foreground, #241c20);
+  inset-block-end: calc(62px + env(safe-area-inset-bottom, 0px));
+}
+.pod-contact__trigger {
+  background: #b71353;
+  background: linear-gradient(125deg,var(--primary,#ba1e57),#a81249);
+}
+.pod-contact__trigger:hover { filter: brightness(1.09); }
+.pod-contact__panel {
+  width: min(336px, calc(100vw - 28px));
+  border-color: var(--border,#f3dce6);
+  background: var(--card,#fff);
+  max-height: max(120px,calc(100dvh - 150px));
+  overflow: auto;
+}
+.pod-contact__header {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  margin: -14px -14px 4px; padding: 9px 9px 9px 15px;
+  background: linear-gradient(125deg,#faeaf1,#fdf5f8);
+  border-radius: 21px 21px 0 0; border-bottom: 1px solid #f2dce7;
+}
+.pod-contact .pod-contact__title {
+  margin: 0; font: 800 16px/1.4 Manrope, system-ui, sans-serif; letter-spacing: -.02em;
+}
+.pod-contact__close:not([hidden]) {
+  display: grid; place-content: center; flex-shrink: 0; width: 42px; height: 42px;
+  border-radius: 50%; font: 600 25px/1 system-ui; cursor: pointer;
+  color: #7c1a48; background: transparent;
+}
+.pod-contact__close:hover { background: #f4d9e6; }
+.pod-contact__close:focus-visible { outline: 3px solid #7c1a48; outline-offset: 1px; }
+.pod-contact__channel { min-height: 60px; }
+.pod-contact__channel svg { flex: 0 0 23px; }
+.pod-contact__channel .pod-contact__channel-label { margin: 0; }
+.pod-contact__channel-label small { display: block; font-size: 11px; font-weight: 600; }
+.pod-contact__channel .pod-contact__write { font-size: 12px; white-space: nowrap; }
