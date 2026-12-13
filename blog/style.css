@@ -69,3 +69,11 @@
 .blog-examples img.crop-wide{aspect-ratio:16/9}
 .blog-examples figcaption{margin-top:.45rem;color:var(--muted-foreground,#69495a);font-size:.85rem}
 @media(max-width:480px){.blog-examples{grid-template-columns:1fr}}
+
+/* Readable evidence and comparison tables on article pages only. */
+.guide-article .geo-fact-scroll{max-width:100%;overflow-x:auto;margin:1.15rem 0}
+.guide-article .geo-fact-table{width:100%;border-collapse:collapse;font-size:.94rem;line-height:1.45}
+.guide-article .geo-fact-table caption{text-align:left;font-weight:800;padding:0 0 .55rem}
+.guide-article .geo-fact-table th,.guide-article .geo-fact-table td{border:1px solid #eadce1;text-align:left;vertical-align:top;padding:.55rem .65rem}
+.guide-article .geo-fact-table thead{background:#fff2f6}
+@media(max-width:440px){.guide-article .geo-fact-table th,.guide-article .geo-fact-table td{padding:.42rem;font-size:.86rem}}
