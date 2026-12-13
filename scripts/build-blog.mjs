@@ -19,6 +19,8 @@ const articles=fs.readdirSync(path.join(root,'content/blog')).filter(f=>f.endsWi
  }
  check(text(a.keyword,3,160),'keyword');
  check(/^\d{4}-\d{2}-\d{2}$/.test(a.date)&&Number.isFinite(Date.parse(a.date))&&new Date(a.date).toISOString().slice(0,10)===a.date&&a.date<=new Date().toISOString().slice(0,10),'date');
+ if(a.dateModified!==undefined)check(typeof a.dateModified==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(a.dateModified)&&Number.isFinite(Date.parse(a.dateModified))&&new Date(a.dateModified).toISOString().slice(0,10)===a.dateModified&&a.dateModified>=a.date&&a.dateModified<=new Date().toISOString().slice(0,10),'dateModified');
+ if(a.sources!==undefined)check(Array.isArray(a.sources)&&a.sources.length>0&&a.sources.length<=6&&a.sources.every(v=>v&&text(v.label,5,150)&&typeof v.url==='string'&&/^https:\/\/(?:zakon\.rada\.gov\.ua|dpss\.gov\.ua|nipo\.gov\.ua|mfa\.gov\.ua|www\.ume\.in\.ua|brushme\.com\.ua|novaposhta\.ua|love-podarunok\.vercel\.app)\/[A-Za-z0-9_.%?#/&=+:-]*$/.test(v.url)),'sources');
  check(typeof a.image==='string'&&/^\/assets\/blog\/[a-z0-9]+(?:-[a-z0-9]+)*\.(?:svg|webp|png|jpg|jpeg)$/.test(a.image)&&fs.existsSync(path.join(root,a.image.slice(1)))&&text(a.imageAlt,8,180),'cover');
  if(a.imageCaption!==undefined)check(text(a.imageCaption,8,220),'cover caption');
  if(a.imageWidth!==undefined||a.imageHeight!==undefined)check(Number.isInteger(a.imageWidth)&&Number.isInteger(a.imageHeight)&&a.imageWidth>=200&&a.imageWidth<=2400&&a.imageHeight>=200&&a.imageHeight<=2400,'cover dimensions');
@@ -34,6 +36,9 @@ const groups=[
  {id:'idei-podarunkiv',title:'Подарунки та сімейні фото',description:'Як обрати формат подарунка й використати пам’ятні знімки.'}
 ];
 const bySlug=new Map(articles.map(a=>[a.slug,a]));
+const starterQuestions=[1,14,19,26,59,76].map(number=>articles.find(a=>a.geoNumber===number)).filter(Boolean);
+const starterLinks=starterQuestions.length?`<section class="guide-topic" aria-labelledby="start-questions"><h2 id="start-questions">З чого почати: відповіді на головні запитання</h2><nav class="topic-nav" aria-label="Посібники для покупця">${starterQuestions.map(a=>`<a href="${rel(a)}">${esc(a.title)}</a>`).join('')}</nav></section>`:'';
+
 const inlinePattern=/\[\[([a-z0-9-]+)\|([^\[\]<>]+)\]\]/g;
 for(const a of articles){
  const hint=a.keyword+' '+a.title;
@@ -57,7 +62,7 @@ const crumbItems=a=>[
  {name:'Головна',url:site+'/'},{name:'Блог',url:site+'/blog'},{name:a.title,url:site+rel(a)}
 ];
 const schema=a=>JSON.stringify({'@context':'https://schema.org','@graph':[
- {'@type':'BlogPosting','@id':site+rel(a)+'#article',mainEntityOfPage:site+rel(a),headline:a.title,description:a.description,image:[site+a.image],datePublished:a.date,inLanguage:'uk',publisher:{'@type':'Organization',name:'Podarunok',url:site+'/'}},
+ {'@type':'BlogPosting','@id':site+rel(a)+'#article',mainEntityOfPage:site+rel(a),headline:a.title,description:a.description,image:[site+a.image],datePublished:a.date,...(a.dateModified?{dateModified:a.dateModified}:{}),inLanguage:'uk',...(a.geoNumber?{author:{'@type':'Organization',name:'Podarunok',url:site+'/'}}:{}),publisher:{'@type':'Organization',name:'Podarunok',url:site+'/'}},
  {'@type':'BreadcrumbList',itemListElement:crumbItems(a).map((c,index)=>({'@type':'ListItem',position:index+1,name:c.name,item:c.url}))}
 ]}).replace(/</g,'\\u003c');
 const blogCover={image:'/assets/blog/guide-3-family-canvas.webp',imageAlt:'Фотокартина із сімейним портретом у світлому інтер’єрі'};
@@ -84,12 +89,13 @@ const activeGroups=groups.filter(g=>articles.some(a=>a.topic===g.id));
 const card=a=>`<li><a class="card" href="${rel(a)}">${cover(a,true)}<div class="card-copy"><h3>${esc(a.title)}</h3><p>${esc(a.description)}</p><span class="read-more">Читати статтю <span aria-hidden="true">→</span></span></div></a></li>`;
 const blogHeading='Картини з фото: поради щодо вибору й замовлення';
 const blogDescription='Як вибрати фото для картини за номерами, підготувати знімок до друку на полотні та підібрати персональний подарунок.';
-const list=`<section id="guides" class="guides"><div class="wrap"><p class="eyebrow">Поради Podarunok</p><h1>${blogHeading}</h1><p class="lede">${blogDescription}</p><nav class="topic-nav" aria-label="Теми блогу">${activeGroups.map(g=>`<a href="#${g.id}">${g.title}</a>`).join('')}</nav>${activeGroups.map(g=>`<section class="guide-topic" id="${g.id}" aria-labelledby="title-${g.id}"><h2 id="title-${g.id}">${g.title}</h2><p class="topic-description">${g.description}</p><ul class="guide-grid">${articles.filter(a=>a.topic===g.id).map(card).join('')}</ul></section>`).join('')}</div></section>`;
+const list=`<section id="guides" class="guides"><div class="wrap"><p class="eyebrow">Поради Podarunok</p><h1>${blogHeading}</h1><p class="lede">${blogDescription}</p><nav class="topic-nav" aria-label="Теми блогу">${activeGroups.map(g=>`<a href="#${g.id}">${g.title}</a>`).join('')}</nav>${starterLinks}${activeGroups.map(g=>`<section class="guide-topic" id="${g.id}" aria-labelledby="title-${g.id}"><h2 id="title-${g.id}">${g.title}</h2><p class="topic-description">${g.description}</p><ul class="guide-grid">${articles.filter(a=>a.topic===g.id).map(card).join('')}</ul></section>`).join('')}</div></section>`;
 write('blog.html',layout('Картини з фото: поради та ідеї для подарунків',blogDescription,'/blog',list));
 const related=a=>{
  const preferred=a.related??articles.filter(b=>b.slug!==a.slug&&b.topic===a.topic).slice(0,3).map(b=>b.slug);
- return preferred.length?`<aside class="related-guides" aria-labelledby="related-heading"><h2 id="related-heading">Читайте також</h2><ul>${preferred.map(slug=>{const b=bySlug.get(slug);return `<li><a href="${rel(b)}">${esc(b.title)}</a></li>`;}).join('')}</ul></aside>`:'';
+ return preferred.length?`<aside class="related-guides" aria-labelledby="related-heading"><h2 id="related-heading">Читайте також</h2><ul>${preferred.map(slug=>{const b=bySlug.get(slug);return `<li><a href="${rel(b)}">${esc(a.geoNumber?b.title:(b.relatedLabel??b.title))}</a></li>`;}).join('')}</ul></aside>`:'';
 };
+const sources=a=>a.sources?.length?`<aside class="related-guides" aria-labelledby="sources-heading"><h2 id="sources-heading">Джерела й умови</h2><ul>${a.sources.map(v=>`<li><a href="${esc(v.url)}">${esc(v.label)}</a></li>`).join('')}</ul></aside>`:'';
 const sample=(a,label,kind='')=>`<figure>${cover(a,true).replace('<img ',`<img class="${kind}" `)}<figcaption>${label}</figcaption></figure>`;
 const visuals={
  formats:()=>`<div class="blog-examples">${sample(bySlug.get('kartyna-na-polotni-v-interieri'),'Друк на полотні: готова фотокартина')}${sample(bySlug.get('shcho-vkhodyt-u-nabir'),'Картина за номерами: полотно розфарбовують пензлем')}</div>`,
@@ -97,12 +103,12 @@ const visuals={
 };
 for(const a of articles) {
  const sections=a.sections.map((s,i)=>`<section><h2>${esc(s.heading)}</h2>${s.paragraphs.map(p=>`<p>${inline(p)}</p>`).join('')}${a.visual&&i===1?visuals[a.visual](a):''}</section>`).join('');
- const body=`<article class="guide-article"><section class="article-hero"><div class="reading"><nav class="crumbs" aria-label="Шлях до статті"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><span aria-current="page">${esc(a.title)}</span></nav><p class="pill">${esc(groups.find(g=>g.id===a.topic).title)}</p><h1>${esc(a.title)}</h1><p class="lede">${esc(a.description)}</p><time datetime="${a.date}">${new Intl.DateTimeFormat('uk-UA',{dateStyle:'long',timeZone:'UTC'}).format(new Date(a.date))}</time><figure class="article-photo">${cover(a)}${a.imageCaption?`<figcaption>${esc(a.imageCaption)}</figcaption>`:''}</figure></div></section><div class="reading prose">${sections}${related(a)}<aside class="order-box"><p class="eyebrow">Створіть свою картину</p><h2>Перетворіть улюблене фото на картину</h2><a class="button" href="${a.cta.href}">${esc(a.cta.label)} <span aria-hidden="true">→</span></a></aside><a class="back" href="/blog">← Усі статті</a></div></article>`;
+ const body=`<article class="guide-article"><section class="article-hero"><div class="reading"><nav class="crumbs" aria-label="Шлях до статті"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><span aria-current="page">${esc(a.title)}</span></nav><p class="pill">${esc(groups.find(g=>g.id===a.topic).title)}</p><h1>${esc(a.title)}</h1><p class="lede">${esc(a.description)}</p><time datetime="${a.date}">${new Intl.DateTimeFormat('uk-UA',{dateStyle:'long',timeZone:'UTC'}).format(new Date(a.date))}</time>${a.dateModified&&a.dateModified!==a.date?`<p>Оновлено <time datetime="${a.dateModified}">${new Intl.DateTimeFormat('uk-UA',{dateStyle:'long',timeZone:'UTC'}).format(new Date(a.dateModified))}</time></p>`:''}<figure class="article-photo">${cover(a)}${a.imageCaption?`<figcaption>${esc(a.imageCaption)}</figcaption>`:''}</figure></div></section><div class="reading prose">${sections}${sources(a)}${related(a)}<aside class="order-box"><p class="eyebrow">Створіть свою картину</p><h2>Перетворіть улюблене фото на картину</h2><a class="button" href="${a.cta.href}">${esc(a.cta.label)} <span aria-hidden="true">→</span></a></aside><a class="back" href="/blog">← Усі статті</a></div></article>`;
  write('blog/'+a.slug+'.html',layout(a.title,a.description,rel(a),body,a));
 }
 if(live){
  const set=['/','/blog',...articles.map(rel)];
- write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+set.map(p=>'  <url><loc>'+site+p+'</loc></url>').join('\n')+'\n</urlset>\n');
+ write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+set.map(p=>{const a=bySlug.get(p.replace(/^\/blog\//,''));const d=a?.dateModified??(a?.geoNumber?a.date:null);return '  <url><loc>'+site+p+'</loc>'+(d?'<lastmod>'+d+'</lastmod>':'')+'</url>';}).join('\n')+'\n</urlset>\n');
  const rp=path.join(root,'robots.txt'),old=fs.existsSync(rp)?fs.readFileSync(rp,'utf8'):'User-agent: *\nAllow: /\n';
  const line='Sitemap: '+site+'/sitemap.xml';if(!old.split(/\r?\n/).includes(line))write('robots.txt',old.trimEnd()+'\n\n'+line+'\n');
 }
