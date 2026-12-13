@@ -9,7 +9,11 @@ const live=process.argv.includes('--publish');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const text=(s,min,max)=>typeof s==='string'&&[...s.trim()].length>=min&&[...s.trim()].length<=max;
 const write=(file,data)=>fs.writeFileSync(path.join(root,file),data);
-const homepagePrices=readHomepagePrices(fs.readFileSync(path.join(root,'index.html'),'utf8'));
+const homepage=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const homepagePrices=readHomepagePrices(homepage);
+// Keep the consent defaults and the container in sync with the storefront.
+const googleTag=homepage.match(/<!-- Google Tag Manager -->[\s\S]*?<!-- End Google Tag Manager -->/)?.[0];
+if(!googleTag) throw new Error('Missing Google Tag Manager block in index.html');
 const homepagePriceTable=makeBlogPriceTable(homepagePrices);
 const rel=a=>'/blog/'+a.slug, seen={title:new Set(),description:new Set()};
 const articles=fs.readdirSync(path.join(root,'content/blog')).filter(f=>f.endsWith('.json')).flatMap(f=>{
@@ -71,7 +75,7 @@ const schema=a=>JSON.stringify({'@context':'https://schema.org','@graph':[
 const blogCover={image:'/assets/blog/guide-3-family-canvas.webp',imageAlt:'Фотокартина із сімейним портретом у світлому інтер’єрі'};
 const layout=(title,desc,url,body,a,share=a??blogCover)=>`<!doctype html><html lang="uk"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)} | Podarunok</title><meta name="description" content="${esc(desc)}">
+${live?googleTag+'\n':''}<title>${esc(title)} | Podarunok</title><meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${site+url}">${live?'':'<meta name="robots" content="noindex, nofollow">'}
 <meta property="og:type" content="${a?'article':'website'}"><meta property="og:locale" content="uk_UA">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
