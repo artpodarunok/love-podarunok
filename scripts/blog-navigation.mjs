@@ -7,7 +7,7 @@ const hubs=[
 ];
 const pageSize=24;
 const href=h=>'/blog/'+h.id;
-const archivePath=n=>n===1?'/blog/arkhiv':'/blog/arkhiv-'+n;
+const pagePath=n=>n===1?'/blog':'/blog/page-'+n;
 const geoToHub=new Map();
 for(const h of hubs) for(const n of h.geo) if(!geoToHub.has(n))geoToHub.set(n,h);
 export const blogHubFor=n=>geoToHub.get(n);
@@ -17,7 +17,22 @@ export function buildBlogLists({articles,esc,layout,card,rel,cases}) {
  const tiles=hubs.map(h=>`<li${h.alias?` id="${h.alias}"`:''}><a href="${href(h)}"><span>${esc(h.title)}</span><p>${esc(h.intro)}</p></a></li>`).join('');
  const overview='Добірки про замовлення картин за номерами, ціни, підготовку фото й фотодрук на полотні. Посібники та приклади Podarunok.';
  const grid=items=>`<ul class="guide-grid">${items.map(card).join('')}</ul>`;
- const rootBody=`<section id="guides" class="guides"><div class="wrap"><p class="eyebrow">Поради Podarunok</p><h1>Картини з фото: посібники та приклади</h1><p class="lede">${esc(overview)}</p><nav aria-label="Теми блогу"><ul class="blog-hub-grid">${tiles}</ul></nav><section class="guide-topic" aria-labelledby="latest-guides"><h2 id="latest-guides">Нещодавно опубліковане</h2>${grid(articles.slice(0,6))}<p><a class="blog-archive-link" href="${archivePath(1)}">Усі статті: архів блогу →</a></p></section></div></section>`;
+ const total=Math.ceil(articles.length/pageSize);
+ const pagination=n=>{
+  if(total<=1)return '';
+  const visible=new Set([1,total]);
+  for(let x=Math.max(1,n-2);x<=Math.min(total,n+2);x++)visible.add(x);
+  if(n<=3)for(let x=1;x<=Math.min(4,total);x++)visible.add(x);
+  if(n>=total-2)for(let x=Math.max(1,total-3);x<=total;x++)visible.add(x);
+  let previous=0;
+  const numbers=[...visible].sort((a,b)=>a-b).map(x=>{
+   const gap=x>previous+1?'<span aria-hidden="true">…</span>':'';
+   previous=x;
+   return gap+(x===n?`<span aria-current="page" aria-label="Поточна сторінка ${x}">${x}</span>`:`<a href="${pagePath(x)}" aria-label="Сторінка ${x}">${x}</a>`);
+  }).join('');
+  return `<nav class="topic-nav blog-pages" aria-label="Сторінки блогу">${n>1?`<a href="${pagePath(n-1)}" rel="prev">← Попередня</a>`:''}${numbers}${n<total?`<a href="${pagePath(n+1)}" rel="next">Наступна →</a>`:''}</nav>`;
+ };
+ const rootBody=`<section id="guides" class="guides"><div class="wrap"><p class="eyebrow">Поради Podarunok</p><h1>Картини з фото: посібники та приклади</h1><p class="lede">${esc(overview)}</p><nav aria-label="Теми блогу"><ul class="blog-hub-grid">${tiles}</ul></nav><section class="guide-topic" aria-labelledby="latest-guides"><h2 id="latest-guides">Статті блогу</h2>${grid(articles.slice(0,pageSize))}${pagination(1)}</section></div></section>`;
  routes.set('/blog',layout('Картини з фото: посібники, ціни та приклади',overview,'/blog',rootBody));
  const breadcrumb=(name)=>`<nav class="crumbs" aria-label="Шлях до сторінки"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><span aria-current="page">${esc(name)}</span></nav>`;
  const shell=(name,intro,body)=>`<section class="guides"><div class="wrap">${breadcrumb(name)}<h1>${esc(name)}</h1><p class="lede">${esc(intro)}</p>${body}</div></section>`;
@@ -31,16 +46,13 @@ export function buildBlogLists({articles,esc,layout,card,rel,cases}) {
   if(!list.length) continue;
   const lead=list[0]; const extra=h.id==='pryklady-robit'?casesBlock:'';
   const featured=`<aside class="blog-key-guide"><p class="eyebrow">Почніть звідси</p><h2><a href="${rel(lead)}">${esc(lead.title)}</a></h2><p>${esc(lead.description)}</p></aside>`;
-  const body=shell(h.heading,h.intro,`${extra}${featured}<section class="guide-topic" aria-labelledby="theme-guides"><h2 id="theme-guides">Посібники за темою</h2>${grid(list.slice(1))}</section><p><a class="blog-archive-link" href="${archivePath(1)}">Переглянути всі статті →</a></p>`);
+  const body=shell(h.heading,h.intro,`${extra}${featured}<section class="guide-topic" aria-labelledby="theme-guides"><h2 id="theme-guides">Посібники за темою</h2>${grid(list.slice(1))}</section><p><a class="blog-list-link" href="/blog#latest-guides">Переглянути всі статті блогу →</a></p>`);
   routes.set(href(h),layout(h.heading,h.intro,href(h),body));
  }
- const total=Math.ceil(articles.length/pageSize);
- for(let n=1;n<=total;n++){
-  const title=n===1?'Архів блогу Podarunok':`Архів блогу Podarunok: сторінка ${n}`;
-  const description=`Статті Podarunok: картини за номерами, підготовка фото, друк на полотні та ідеї подарунків. Сторінка ${n} з ${total}.`;
-  const nums=[...new Set([1,total,n-1,n,n+1])].filter(x=>x>=1&&x<=total).sort((a,b)=>a-b);
-  const pagination=`<nav class="topic-nav blog-pages" aria-label="Сторінки архіву">${n>1?`<a href="${archivePath(n-1)}" rel="prev">← Попередня</a>`:''}${nums.map(x=>x===n?`<span aria-current="page">${x}</span>`:`<a href="${archivePath(x)}" aria-label="Сторінка ${x}">${x}</a>`).join('')}${n<total?`<a href="${archivePath(n+1)}" rel="next">Наступна →</a>`:''}</nav>`;
-  routes.set(archivePath(n),layout(title,description,archivePath(n),shell(title,description,grid(articles.slice((n-1)*pageSize,n*pageSize))+pagination)));
+ for(let n=2;n<=total;n++){
+  const title=`Статті блогу Podarunok: сторінка ${n}`;
+  const description=`Статті про картини за номерами, вибір фото й друк на полотні. Сторінка ${n} з ${total} у блозі Podarunok.`;
+  routes.set(pagePath(n),layout(title,description,pagePath(n),shell(title,description,grid(articles.slice((n-1)*pageSize,n*pageSize))+pagination(n))));
  }
  return routes;
 }

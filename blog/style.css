@@ -91,7 +91,9 @@
 .blog-case-grid img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#fdf6f8}
 .blog-case-grid figcaption{padding:1rem}
 .blog-example-badge{display:inline-block;font-size:.8rem;font-weight:800;color:#9a275c;margin-bottom:.35rem}
-.blog-case-grid a,.blog-archive-link,.blog-key-guide a,.blog-article-hub a{text-decoration:underline;text-underline-offset:.15em}
+.blog-case-grid a,.blog-list-link,.blog-key-guide a,.blog-article-hub a{text-decoration:underline;text-underline-offset:.15em}
 .blog-pages span{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .9rem;font-weight:800}
 @media(max-width:800px){.blog-hub-grid,.blog-case-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.blog-hub-grid,.blog-case-grid{grid-template-columns:1fr}}
+
+.blog-pages [aria-current=page]{background:var(--primary,#a32160);color:var(--primary-foreground,#fff);border:1px solid var(--primary,#a32160);border-radius:999px}

@@ -21,5 +21,17 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/blog/arkhiv",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/arkhiv-:page(\\d+)",
+      "destination": "/blog/page-:page",
+      "permanent": true
+    }
   ]
 }
