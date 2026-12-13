@@ -2,6 +2,23 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://love-podarunok.vercel.app/</loc></url>
   <url><loc>https://love-podarunok.vercel.app/blog</loc></url>
+  <url><loc>https://love-podarunok.vercel.app/blog/zamovlennia</loc></url>
+  <url><loc>https://love-podarunok.vercel.app/blog/tsiny-i-komplekt</loc></url>
+  <url><loc>https://love-podarunok.vercel.app/blog/vybir-foto</loc></url>
+  <url><loc>https://love-podarunok.vercel.app/blog/nabir-chy-druk</loc></url>
+  <url><loc>https://love-podarunok.vercel.app/blog/pryklady-robit</loc></url>
+  <url><loc>https://love-podarunok.vercel.app/blog/arkhiv</loc></url>
+  <url><loc>https://love-podarunok.vercel.app/blog/arkhiv-2</loc></url>
+  <url><loc>https://love-podarunok.vercel.app/blog/arkhiv-3</loc></url>
+  <url><loc>https://love-podarunok.vercel.app/blog/arkhiv-4</loc></url>
+  <url><loc>https://love-podarunok.vercel.app/blog/arkhiv-5</loc></url>
+  <url><loc>https://love-podarunok.vercel.app/blog/arkhiv-6</loc></url>
+  <url><loc>https://love-podarunok.vercel.app/blog/arkhiv-7</loc></url>
+  <url><loc>https://love-podarunok.vercel.app/blog/arkhiv-8</loc></url>
+  <url><loc>https://love-podarunok.vercel.app/blog/arkhiv-9</loc></url>
+  <url><loc>https://love-podarunok.vercel.app/blog/arkhiv-10</loc></url>
+  <url><loc>https://love-podarunok.vercel.app/blog/arkhiv-11</loc></url>
+  <url><loc>https://love-podarunok.vercel.app/blog/arkhiv-12</loc></url>
   <url><loc>https://love-podarunok.vercel.app/blog/akrylovi-farby-u-naborakh-za-nomeramy</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://love-podarunok.vercel.app/blog/chomu-rizni-tsiny-naboru-z-foto</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://love-podarunok.vercel.app/blog/chomu-rozfarbovana-kartyna-vidrizniaietsia-vid-foto</loc><lastmod>2026-12-13</lastmod></url>
@@ -237,7 +254,7 @@
   <url><loc>https://love-podarunok.vercel.app/blog/pershyi-vechir-maliuvannia-portreta</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://love-podarunok.vercel.app/blog/podviinyi-portret-pohliady-i-vidstan</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://love-podarunok.vercel.app/blog/polotno-z-ramkoiu-chy-bez</loc></url>
-  <url><loc>https://love-podarunok.vercel.app/blog/porivniannia-naboru-druku-ta-zhyvopysu</loc></url>
+  <url><loc>https://love-podarunok.vercel.app/blog/porivniannia-naboru-druku-ta-zhyvopysu</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://love-podarunok.vercel.app/blog/portret-kolezi-na-profesiinyi-iuvilei</loc></url>
   <url><loc>https://love-podarunok.vercel.app/blog/portret-na-kholsti-z-povitria</loc></url>
   <url><loc>https://love-podarunok.vercel.app/blog/portret-uliublentsia-u-podarunok</loc><lastmod>2026-12-13</lastmod></url>

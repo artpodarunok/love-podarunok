@@ -77,3 +77,21 @@
 .guide-article .geo-fact-table th,.guide-article .geo-fact-table td{border:1px solid #eadce1;text-align:left;vertical-align:top;padding:.55rem .65rem}
 .guide-article .geo-fact-table thead{background:#fff2f6}
 @media(max-width:440px){.guide-article .geo-fact-table th,.guide-article .geo-fact-table td{padding:.42rem;font-size:.86rem}}
+
+/* Compact theme navigation and examples, only inside the blog. */
+.blog-hub-grid,.blog-case-grid{list-style:none;margin:1.4rem 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.blog-hub-grid li,.blog-case-grid li{min-width:0;scroll-margin-top:1.5rem}
+.blog-hub-grid a,.blog-case-grid figure,.blog-key-guide{display:block;height:100%;padding:1rem;border:1px solid var(--border,#ecd7e1);border-radius:1rem;background:var(--card,#fff)}
+.blog-hub-grid a:hover,.blog-hub-grid a:focus-visible{border-color:var(--primary,#b71965)}
+.blog-hub-grid span{font-size:1.1rem;font-weight:800}
+.blog-hub-grid p,.blog-case-grid p,.blog-key-guide p{margin:.5rem 0 0}
+.blog-key-guide{height:auto;margin-top:1.5rem}
+.blog-key-guide h2{margin:.35rem 0}
+.blog-case-grid figure{margin:0;padding:0;overflow:hidden}
+.blog-case-grid img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#fdf6f8}
+.blog-case-grid figcaption{padding:1rem}
+.blog-example-badge{display:inline-block;font-size:.8rem;font-weight:800;color:#9a275c;margin-bottom:.35rem}
+.blog-case-grid a,.blog-archive-link,.blog-key-guide a,.blog-article-hub a{text-decoration:underline;text-underline-offset:.15em}
+.blog-pages span{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .9rem;font-weight:800}
+@media(max-width:800px){.blog-hub-grid,.blog-case-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.blog-hub-grid,.blog-case-grid{grid-template-columns:1fr}}
