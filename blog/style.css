@@ -97,3 +97,12 @@
 @media(max-width:480px){.blog-hub-grid,.blog-case-grid{grid-template-columns:1fr}}
 
 .blog-pages [aria-current=page]{background:var(--primary,#a32160);color:var(--primary-foreground,#fff);border:1px solid var(--primary,#a32160);border-radius:999px}
+
+/* Direct buyer answers and the question index. */
+.buyer-answer{margin:1.1rem 0;padding:.95rem 1.15rem;border-inline-start:3px solid #ad4169;background:#fcf2f6;border-radius:0 .75rem .75rem 0;color:#382b31}
+.buyer-answer h2{font-size:1.15rem;line-height:1.35;margin:0 0 .45rem}
+.buyer-answer p{line-height:1.65;margin:0}
+.buyer-guide-list{columns:2;column-gap:2.25rem;padding-inline-start:1.2rem}
+.buyer-guide-list li{break-inside:avoid;padding:.42rem 0}
+.buyer-guide-list a{color:#802947;text-underline-offset:.19em}
+@media(max-width:690px){.buyer-guide-list{columns:1}}

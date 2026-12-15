@@ -14,6 +14,9 @@ export const blogHubFor=n=>geoToHub.get(n);
 export function buildBlogLists({articles,esc,layout,card,rel,cases}) {
  const byGeo=new Map(articles.filter(a=>Number.isInteger(a.geoNumber)).map(a=>[a.geoNumber,a]));
  const routes=new Map();
+ const buyerArticles=articles.filter(a=>a.buyerQuestion).sort((a,b)=>a.buyerId-b.buyerId);
+ const buyerHref='/blog/pytannia-pokuptsiv';
+ const buyersTile=buyerArticles.length?`<li><a href="${buyerHref}"><span>Питання покупців</span><p>Від перевірки фото й макета до доставки, малювання та догляду.</p></a></li>`:'';
  const tiles=hubs.map(h=>`<li${h.alias?` id="${h.alias}"`:''}><a href="${href(h)}"><span>${esc(h.title)}</span><p>${esc(h.intro)}</p></a></li>`).join('');
  const overview='Добірки про замовлення картин за номерами, ціни, підготовку фото й фотодрук на полотні. Посібники та приклади Podarunok.';
  const grid=items=>`<ul class="guide-grid">${items.map(card).join('')}</ul>`;
@@ -32,10 +35,20 @@ export function buildBlogLists({articles,esc,layout,card,rel,cases}) {
   }).join('');
   return `<nav class="topic-nav blog-pages" aria-label="Сторінки блогу">${n>1?`<a href="${pagePath(n-1)}" rel="prev">← Попередня</a>`:''}${numbers}${n<total?`<a href="${pagePath(n+1)}" rel="next">Наступна →</a>`:''}</nav>`;
  };
- const rootBody=`<section id="guides" class="guides"><div class="wrap"><p class="eyebrow">Поради Podarunok</p><h1>Картини з фото: посібники та приклади</h1><p class="lede">${esc(overview)}</p><nav aria-label="Теми блогу"><ul class="blog-hub-grid">${tiles}</ul></nav><section class="guide-topic" aria-labelledby="latest-guides"><h2 id="latest-guides">Статті блогу</h2>${grid(articles.slice(0,pageSize))}${pagination(1)}</section></div></section>`;
+ const rootBody=`<section id="guides" class="guides"><div class="wrap"><p class="eyebrow">Поради Podarunok</p><h1>Картини з фото: посібники та приклади</h1><p class="lede">${esc(overview)}</p><nav aria-label="Теми блогу"><ul class="blog-hub-grid">${tiles}${buyersTile}</ul></nav><section class="guide-topic" aria-labelledby="latest-guides"><h2 id="latest-guides">Статті блогу</h2>${grid(articles.slice(0,pageSize))}${pagination(1)}</section></div></section>`;
  routes.set('/blog',layout('Картини з фото: посібники, ціни та приклади',overview,'/blog',rootBody));
  const breadcrumb=(name)=>`<nav class="crumbs" aria-label="Шлях до сторінки"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><span aria-current="page">${esc(name)}</span></nav>`;
  const shell=(name,intro,body)=>`<section class="guides"><div class="wrap">${breadcrumb(name)}<h1>${esc(name)}</h1><p class="lede">${esc(intro)}</p>${body}</div></section>`;
+ if(buyerArticles.length){
+  const clusters=new Map();
+  for(const a of buyerArticles){if(!clusters.has(a.buyerCluster))clusters.set(a.buyerCluster,[]);clusters.get(a.buyerCluster).push(a);}
+  const groups=[...clusters];
+  const jumps=`<nav aria-label="Теми запитань" class="topic-nav">${groups.map(([name],i)=>`<a href="#topic-${i+1}">${esc(name)}</a>`).join('')}</nav>`;
+  const content=groups.map(([name,members],i)=>`<section id="topic-${i+1}" class="guide-topic" aria-labelledby="buyer-topic-${i+1}"><h2 id="buyer-topic-${i+1}">${esc(name)}</h2><ul class="buyer-guide-list">${members.map(a=>`<li><a href="${rel(a)}">${esc(a.buyerQuestion)}</a></li>`).join('')}</ul></section>`).join('');
+  const heading='Питання про картини за номерами й фотодрук';
+  const intro='Що перевірити у своєму фото й макеті, як вибрати формат і ціну, підготувати подарунок або виправити помилку під час малювання.';
+  routes.set(buyerHref,layout(heading,intro,buyerHref,shell(heading,intro,jumps+content)));
+ }
  let casesBlock='';
  if(cases.length) {
   const c=cases.map(x=>`<li><figure><img src="${esc(x.src)}" alt="${esc(x.alt)}" width="${x.width}" height="${x.height}" loading="lazy" decoding="async"><figcaption><span class="blog-example-badge">${esc(x.type)}</span><h3>${esc(x.title)}</h3><p>${esc(x.decision)}</p><a href="${esc(x.sourceUrl)}">${esc(x.sourceLabel)}</a></figcaption></figure></li>`).join('');

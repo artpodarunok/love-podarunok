@@ -15,7 +15,7 @@ const homepagePrices=readHomepagePrices(homepage);
 const googleTag=homepage.match(/<!-- Google Tag Manager -->[\s\S]*?<!-- End Google Tag Manager -->/)?.[0];
 if(!googleTag) throw new Error('Missing Google Tag Manager block in index.html');
 const homepagePriceTable=makeBlogPriceTable(homepagePrices);
-const rel=a=>'/blog/'+a.slug, seen={title:new Set(),description:new Set()};
+const rel=a=>'/blog/'+a.slug, seen={title:new Set(),description:new Set(),buyerId:new Set()};
 const articles=fs.readdirSync(path.join(root,'content/blog')).filter(f=>f.endsWith('.json')).flatMap(f=>{
  const a=JSON.parse(fs.readFileSync(path.join(root,'content/blog',f),'utf8'));
  const check=(ok,what)=>{if(!ok)throw new Error(f+': '+what)};
@@ -26,6 +26,11 @@ const articles=fs.readdirSync(path.join(root,'content/blog')).filter(f=>f.endsWi
   check(text(a[k],min,max)&&!seen[k].has(a[k].trim()),k);seen[k].add(a[k].trim());
  }
  check(text(a.keyword,3,160),'keyword');
+ if(a.buyerId!==undefined){
+  check(Number.isInteger(a.buyerId)&&a.buyerId>0&&a.buyerId<=94&&!seen.buyerId.has(a.buyerId),'buyer guide ID');seen.buyerId.add(a.buyerId);
+  check(text(a.buyerQuestion,10,180)&&text(a.buyerCluster,3,100)&&text(a.buyerAnswer,45,650),'buyer question and direct answer');
+ }
+
  check(/^\d{4}-\d{2}-\d{2}$/.test(a.date)&&Number.isFinite(Date.parse(a.date))&&new Date(a.date).toISOString().slice(0,10)===a.date&&a.date<=new Date().toISOString().slice(0,10),'date');
  if(a.dateModified!==undefined)check(typeof a.dateModified==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(a.dateModified)&&Number.isFinite(Date.parse(a.dateModified))&&new Date(a.dateModified).toISOString().slice(0,10)===a.dateModified&&a.dateModified>=a.date&&a.dateModified<=new Date().toISOString().slice(0,10),'dateModified');
  if(a.sources!==undefined)check(Array.isArray(a.sources)&&a.sources.length>0&&a.sources.length<=6&&a.sources.every(v=>v&&text(v.label,5,150)&&typeof v.url==='string'&&(/^https:\/\/(?:zakon\.rada\.gov\.ua|dpss\.gov\.ua|nipo\.gov\.ua|mfa\.gov\.ua|www\.ume\.in\.ua|brushme\.com\.ua|novaposhta\.ua|love-podarunok\.vercel\.app)\/[A-Za-z0-9_.%?#/&=+:-]*$/.test(v.url)||/^https:\/\/www\.instagram\.com\/reel\/[A-Za-z0-9_-]+\/$/.test(v.url))),'sources');
@@ -69,7 +74,7 @@ const crumbItems=a=>[
  {name:'Головна',url:site+'/'},{name:'Блог',url:site+'/blog'},{name:a.title,url:site+rel(a)}
 ];
 const schema=a=>JSON.stringify({'@context':'https://schema.org','@graph':[
- {'@type':'BlogPosting','@id':site+rel(a)+'#article',mainEntityOfPage:site+rel(a),headline:a.title,description:a.description,image:[site+a.image],datePublished:a.date,...(a.dateModified?{dateModified:a.dateModified}:{}),inLanguage:'uk',...(a.geoNumber?{author:{'@type':'Organization',name:'Podarunok',url:site+'/'}}:{}),publisher:{'@type':'Organization',name:'Podarunok',url:site+'/'}},
+ {'@type':'BlogPosting','@id':site+rel(a)+'#article',mainEntityOfPage:site+rel(a),headline:a.title,description:a.description,image:[site+a.image],datePublished:a.date,...(a.dateModified?{dateModified:a.dateModified}:{}),inLanguage:'uk',...((a.geoNumber||a.buyerId)?{author:{'@type':'Organization',name:'Podarunok',url:site+'/'}}:{}),publisher:{'@type':'Organization',name:'Podarunok',url:site+'/'}},
  {'@type':'BreadcrumbList',itemListElement:crumbItems(a).map((c,index)=>({'@type':'ListItem',position:index+1,name:c.name,item:c.url}))}
 ]}).replace(/</g,'\\u003c');
 const blogCover={image:'/assets/blog/guide-3-family-canvas.webp',imageAlt:'Фотокартина із сімейним портретом у світлому інтер’єрі'};
@@ -118,13 +123,18 @@ const visuals={
  crop:a=>`<div class="blog-examples crop-examples">${sample(a,'Квадрат: видно більше знімка по висоті','crop-square')}${sample(a,'Широкий формат: частина кадру зверху й знизу обрізається','crop-wide')}</div>`
 };
 for(const a of articles) {
+ const answerHeading=a.buyerQuestion&&a.title.trim()!==a.buyerQuestion.trim()?'<h2>'+esc(a.buyerQuestion)+'</h2>':'';
+ const kitPrices=homepagePrices?.kit?.map(p=>p.amount).filter(Number.isFinite)??[];
+ const priceAnswer=a.buyerId===34&&kitPrices.length?` У Podarunok ціни на набори зазначених розмірів: від ${Math.min(...kitPrices)} до ${Math.max(...kitPrices)} грн. Доставку уточніть окремо.`:'';
+ const buyerAnswer=a.buyerQuestion?'<div class="buyer-answer">'+answerHeading+'<p>'+esc(a.buyerAnswer+priceAnswer)+'</p></div>':'';
+ const buyerNav=a.buyerQuestion?'<p class="blog-article-hub"><a href="/blog/pytannia-pokuptsiv">Усі питання покупців</a></p>':'';
  const sections=a.sections.map((s,i)=>`<section><h2>${esc(s.heading)}</h2>${s.paragraphs.map(p=>`<p>${inline(p)}</p>`).join('')}${i===0?factTable(a):''}${a.visual&&i===1?visuals[a.visual](a):''}</section>`).join('');
- const body=`<article class="guide-article"><section class="article-hero"><div class="reading"><nav class="crumbs" aria-label="Шлях до статті"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><span aria-current="page">${esc(a.title)}</span></nav><p class="pill">${esc(groups.find(g=>g.id===a.topic).title)}</p><h1>${esc(a.title)}</h1><p class="lede">${esc(a.description)}</p><time datetime="${a.date}">${new Intl.DateTimeFormat('uk-UA',{dateStyle:'long',timeZone:'UTC'}).format(new Date(a.date))}</time>${a.dateModified&&a.dateModified!==a.date?`<p>Оновлено <time datetime="${a.dateModified}">${new Intl.DateTimeFormat('uk-UA',{dateStyle:'long',timeZone:'UTC'}).format(new Date(a.dateModified))}</time></p>`:''}<figure class="article-photo">${cover(a)}${a.imageCaption?`<figcaption>${esc(a.imageCaption)}</figcaption>`:''}</figure></div></section><div class="reading prose">${sections}${hubLink(a)}${sources(a)}${related(a)}<aside class="order-box"><p class="eyebrow">Створіть свою картину</p><h2>Перетворіть улюблене фото на картину</h2><a class="button" href="${a.cta.href}">${esc(a.cta.label)} <span aria-hidden="true">→</span></a></aside><a class="back" href="/blog">← Усі статті</a></div></article>`;
+ const body=`<article class="guide-article"><section class="article-hero"><div class="reading"><nav class="crumbs" aria-label="Шлях до статті"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><span aria-current="page">${esc(a.title)}</span></nav><p class="pill">${esc(groups.find(g=>g.id===a.topic).title)}</p><h1>${esc(a.title)}</h1><p class="lede">${esc(a.description)}</p>${buyerAnswer}<time datetime="${a.date}">${new Intl.DateTimeFormat('uk-UA',{dateStyle:'long',timeZone:'UTC'}).format(new Date(a.date))}</time>${a.dateModified&&a.dateModified!==a.date?`<p>Оновлено <time datetime="${a.dateModified}">${new Intl.DateTimeFormat('uk-UA',{dateStyle:'long',timeZone:'UTC'}).format(new Date(a.dateModified))}</time></p>`:''}<figure class="article-photo">${cover(a)}${a.imageCaption?`<figcaption>${esc(a.imageCaption)}</figcaption>`:''}</figure></div></section><div class="reading prose">${sections}${buyerNav}${hubLink(a)}${sources(a)}${related(a)}<aside class="order-box"><p class="eyebrow">Створіть свою картину</p><h2>Перетворіть улюблене фото на картину</h2><a class="button" href="${a.cta.href}">${esc(a.cta.label)} <span aria-hidden="true">→</span></a></aside><a class="back" href="/blog">← Усі статті</a></div></article>`;
  write('blog/'+a.slug+'.html',layout(a.title,a.description,rel(a),body,a));
 }
 if(live){
  const set=['/',...listings.keys(),...articles.map(rel)];
- write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+set.map(p=>{const a=bySlug.get(p.replace(/^\/blog\//,''));const d=a?.dateModified??(a?.geoNumber?a.date:null);return '  <url><loc>'+site+p+'</loc>'+(d?'<lastmod>'+d+'</lastmod>':'')+'</url>';}).join('\n')+'\n</urlset>\n');
+ write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+set.map(p=>{const a=bySlug.get(p.replace(/^\/blog\//,''));const d=a?.dateModified??((a?.geoNumber||a?.buyerId)?a.date:null);return '  <url><loc>'+site+p+'</loc>'+(d?'<lastmod>'+d+'</lastmod>':'')+'</url>';}).join('\n')+'\n</urlset>\n');
  const rp=path.join(root,'robots.txt'),old=fs.existsSync(rp)?fs.readFileSync(rp,'utf8'):'User-agent: *\nAllow: /\n';
  const line='Sitemap: '+site+'/sitemap.xml';if(!old.split(/\r?\n/).includes(line))write('robots.txt',old.trimEnd()+'\n\n'+line+'\n');
 }
