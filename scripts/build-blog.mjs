@@ -133,7 +133,7 @@ for(const a of articles) {
  write('blog/'+a.slug+'.html',layout(a.title,a.description,rel(a),body,a));
 }
 if(live){
- const set=['/',...listings.keys(),...articles.map(rel)];
+ const set=['/','/kartyna-za-nomeramy-z-foto-uliublentsia',...listings.keys(),...articles.map(rel)];
  write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+set.map(p=>{const a=bySlug.get(p.replace(/^\/blog\//,''));const d=a?.dateModified??((a?.geoNumber||a?.buyerId)?a.date:null);return '  <url><loc>'+site+p+'</loc>'+(d?'<lastmod>'+d+'</lastmod>':'')+'</url>';}).join('\n')+'\n</urlset>\n');
  const rp=path.join(root,'robots.txt'),old=fs.existsSync(rp)?fs.readFileSync(rp,'utf8'):'User-agent: *\nAllow: /\n';
  const line='Sitemap: '+site+'/sitemap.xml';if(!old.split(/\r?\n/).includes(line))write('robots.txt',old.trimEnd()+'\n\n'+line+'\n');
