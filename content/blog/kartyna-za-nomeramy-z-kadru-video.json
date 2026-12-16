@@ -6,11 +6,11 @@
   "topic": "za-nomeramy",
   "date": "2026-12-16",
   "status": "published",
-  "image": "/assets/blog/kartyna-za-nomeramy-z-kadru-video.webp",
-  "imageAlt": "Ілюстрація: зберегти кадр, а не екран. Оригінальне відео, Різкий кадр, Файл для ескізу",
+  "image": "/assets/blog/kartyna-za-nomeramy-z-kadru-video-cover-v2.webp",
+  "imageAlt": "Ілюстрована обкладинка: Кадр із відео",
   "imageCaption": "Ілюстрація до посібника",
   "imageWidth": 900,
-  "imageHeight": 450,
+  "imageHeight": 675,
   "sections": [
     {
       "heading": "Збережіть сам кадр",
