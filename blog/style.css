@@ -106,3 +106,11 @@
 .buyer-guide-list li{break-inside:avoid;padding:.42rem 0}
 .buyer-guide-list a{color:#802947;text-underline-offset:.19em}
 @media(max-width:690px){.buyer-guide-list{columns:1}}
+
+.buyer-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;list-style:none;margin:1rem 0 0;padding:0}
+.buyer-quick-grid article{height:100%;padding:1.05rem;border:1px solid var(--border,#ecd7e1);border-radius:1rem;background:var(--card,#fff)}
+.buyer-quick-grid h3{margin:0;font-size:1.1rem;line-height:1.35}
+.buyer-quick-grid p{margin:.55rem 0 0}
+.buyer-quick-grid a{display:inline-flex;align-items:center;gap:.3rem;min-height:44px;margin-top:.2rem;color:#802947;font-weight:800;text-decoration:underline;text-underline-offset:.16em}
+.buyer-topic-group{scroll-margin-top:7rem}
+@media(max-width:690px){.buyer-quick-grid{grid-template-columns:minmax(0,1fr)}}

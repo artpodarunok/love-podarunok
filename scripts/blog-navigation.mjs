@@ -5,6 +5,16 @@ const hubs=[
  {id:'nabir-chy-druk',alias:'foto-na-polotni',title:'Набір чи фотодрук',heading:'Набір за номерами чи фотодрук на полотні',intro:'В одному випадку ви розфарбовуєте полотно, в іншому отримуєте готове зображення. Порівняйте формати, підготовку й те, як кожен варіант виглядатиме вдома.',geo:[76,77,78,80,81,82,83,84]},
  {id:'pryklady-robit',alias:'idei-podarunkiv',title:'Приклади робіт',heading:'Приклади Podarunok: улюбленець, пара й родина',intro:'Подивіться, як різні сюжети читаються на полотні. Для кожного прикладу пояснено, що на ньому видно і яку деталь варто перевірити у своєму ескізі.',geo:[7,5,39,86,88,89,91,47]}
 ];
+// One editorial answer per customer need, pointing to the existing full guide.
+const priorityAnswers=[
+ [1,'Як перевірити, чи підійде моє фото?','Збільште фото: очі, ніс і контур обличчя або мордочки мають залишатися чіткими. Надішліть оригінал файлом, а не скриншот. Якщо вагаєтеся між двома кадрами, надішліть обидва для порівняння.'],
+ [14,'Чи буде картина схожа на фото?','Попросіть ескіз до виготовлення і звірте очі, вираз обличчя та межі кадру. Якщо на ескізі губиться характерна риса, попросіть виправити її до погодження. Схема спрощує деталі, тож не буде точною копією фото.'],
+ [25,'Який розмір полотна обрати?','Дивіться не лише на сантиметри, а й на те, скільки місця обличчя займає в кадрі. Для крупного портрета порівняйте ескізи у двох розмірах; для групового фото особливо уважно перевірте найменше обличчя.'],
+ [34,'Скільки коштує набір з мого фото?','Ціна залежить від розміру полотна. У посібнику є таблиця цін Podarunok, яка використовує ті самі ціни, що й сайт. Доставку уточнюйте окремо.'],
+ [38,'Що є в наборі?','У наборі Podarunok є пронумероване полотно на підрамнику, акрилові фарби й три пензлі. Це набір для самостійного малювання, а не готовий портрет.'],
+ [46,'Чи встигне картина до потрібної дати?','Одразу назвіть дату, до якої потрібна картина, і місто отримання. Окремо уточніть час на погодження ескізу, виготовлення та пересилання. Дата відправлення не означає дату отримання.'],
+ [79,'Що вибрати: набір чи друк на полотні?','Беріть набір, якщо хочете самі розфарбувати фото. Якщо потрібна готова картина, яку можна повісити одразу після отримання, обирайте фотодрук.']
+];
 const pageSize=24;
 const href=h=>'/blog/'+h.id;
 const pagePath=n=>n===1?'/blog':'/blog/page-'+n;
@@ -16,7 +26,7 @@ export function buildBlogLists({articles,esc,layout,card,rel,cases}) {
  const routes=new Map();
  const buyerArticles=articles.filter(a=>a.buyerQuestion).sort((a,b)=>a.buyerId-b.buyerId);
  const buyerHref='/blog/pytannia-pokuptsiv';
- const buyersTile=buyerArticles.length?`<li><a href="${buyerHref}"><span>Питання покупців</span><p>Від перевірки фото й макета до доставки, малювання та догляду.</p></a></li>`:'';
+ const buyersTile=buyerArticles.length?`<li><a href="${buyerHref}"><span>Питання покупців</span><p>Короткі відповіді та докладні посібники: фото, ескіз, розмір, ціна й доставка.</p></a></li>`:'';
  const tiles=hubs.map(h=>`<li${h.alias?` id="${h.alias}"`:''}><a href="${href(h)}"><span>${esc(h.title)}</span><p>${esc(h.intro)}</p></a></li>`).join('');
  const overview='Добірки про замовлення картин за номерами, ціни, підготовку фото й фотодрук на полотні. Посібники та приклади Podarunok.';
  const grid=items=>`<ul class="guide-grid">${items.map(card).join('')}</ul>`;
@@ -44,10 +54,19 @@ export function buildBlogLists({articles,esc,layout,card,rel,cases}) {
   for(const a of buyerArticles){if(!clusters.has(a.buyerCluster))clusters.set(a.buyerCluster,[]);clusters.get(a.buyerCluster).push(a);}
   const groups=[...clusters];
   const jumps=`<nav aria-label="Теми запитань" class="topic-nav">${groups.map(([name],i)=>`<a href="#topic-${i+1}">${esc(name)}</a>`).join('')}</nav>`;
-  const content=groups.map(([name,members],i)=>`<section id="topic-${i+1}" class="guide-topic" aria-labelledby="buyer-topic-${i+1}"><h2 id="buyer-topic-${i+1}">${esc(name)}</h2><ul class="buyer-guide-list">${members.map(a=>`<li><a href="${rel(a)}">${esc(a.buyerQuestion)}</a></li>`).join('')}</ul></section>`).join('');
+  const byBuyerId=new Map(buyerArticles.map(a=>[a.buyerId,a]));
+  const quick=priorityAnswers.map(([id,question,answer])=>{
+   const guide=byBuyerId.get(id);
+   if(!guide)throw new Error('Missing priority buyer guide '+id);
+   return `<li><article><h3>${esc(question)}</h3><p>${esc(answer)}</p><a href="${rel(guide)}" aria-label="${esc('Докладний посібник: '+guide.buyerQuestion)}">Докладніше <span aria-hidden="true">→</span></a></article></li>`;
+  }).join('');
+  const quickAnswers=`<section class="guide-topic" aria-labelledby="quick-answers"><h2 id="quick-answers">Що варто знати перед замовленням</h2><ul class="buyer-quick-grid">${quick}</ul></section>`;
+  const petRoute=`<aside class="blog-key-guide"><p class="eyebrow">Окремий посібник для власників тварин</p><h2><a href="/kartyna-za-nomeramy-z-foto-uliublentsia">Картина за номерами з фото улюбленця</a></h2><p>Подивіться, як підготувати фото собаки чи кота, і надішліть свій кадр для безкоштовного ескізу.</p></aside>`;
+  const content=groups.map(([name,members],i)=>`<section id="topic-${i+1}" class="guide-topic buyer-topic-group" aria-labelledby="buyer-topic-${i+1}"><h2 id="buyer-topic-${i+1}">${esc(name)}</h2><ul class="buyer-guide-list">${members.map(a=>`<li><a href="${rel(a)}">${esc(a.buyerQuestion)}</a></li>`).join('')}</ul></section>`).join('');
   const heading='Питання про картини за номерами й фотодрук';
-  const intro='Що перевірити у своєму фото й макеті, як вибрати формат і ціну, підготувати подарунок або виправити помилку під час малювання.';
-  routes.set(buyerHref,layout(heading,intro,buyerHref,shell(heading,intro,jumps+content)));
+  const intro='Як перевірити фото, погодити ескіз, підібрати розмір і підготувати подарунок до потрібної дати. Почніть із коротких відповідей або оберіть свою тему.';
+  const directory=`<section class="guide-topic" aria-labelledby="question-directory"><h2 id="question-directory">Усі питання за темами</h2>${jumps}</section>${content}`;
+  routes.set(buyerHref,layout(heading,intro,buyerHref,shell(heading,intro,quickAnswers+petRoute+directory)));
  }
  let casesBlock='';
  if(cases.length) {
