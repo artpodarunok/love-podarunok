@@ -62,13 +62,14 @@ for(const a of articles){
  if([...links,...(a.related??[])].some(slug=>slug===a.slug||!bySlug.has(slug)))throw new Error(a.slug+': broken or self internal link');
  if(a.visual!==undefined&&!['formats','crop'].includes(a.visual))throw new Error(a.slug+': unknown visual');
 }
-const inline=p=>{
+const inline=(p,strong=false)=>{
+ const text=t=>strong?t.split(/(\*\*[^*\n]+\*\*)/g).map(x=>x.startsWith('**')&&x.endsWith('**')?'<strong>'+esc(x.slice(2,-2))+'</strong>':esc(x)).join(''):esc(t);
  let out='',i=0;
  for(const m of p.matchAll(inlinePattern)){
-  out+=esc(p.slice(i,m.index))+`<a href="${rel(bySlug.get(m[1]))}">${esc(m[2])}</a>`;
+  out+=text(p.slice(i,m.index))+`<a href="${rel(bySlug.get(m[1]))}">${esc(m[2])}</a>`;
   i=m.index+m[0].length;
  }
- return out+esc(p.slice(i));
+ return out+text(p.slice(i));
 };
 const crumbItems=a=>[
  {name:'Головна',url:site+'/'},{name:'Блог',url:site+'/blog'},{name:a.title,url:site+rel(a)}
@@ -128,7 +129,7 @@ for(const a of articles) {
  const priceAnswer=a.buyerId===34&&kitPrices.length?` У Podarunok ціни на набори зазначених розмірів: від ${Math.min(...kitPrices)} до ${Math.max(...kitPrices)} грн. Доставку уточніть окремо.`:'';
  const buyerAnswer=a.buyerQuestion?'<div class="buyer-answer">'+answerHeading+'<p>'+esc(a.buyerAnswer+priceAnswer)+'</p></div>':'';
  const buyerNav=a.buyerQuestion?'<p class="blog-article-hub"><a href="/blog/pytannia-pokuptsiv">Усі питання покупців</a></p>':'';
- const sections=a.sections.map((s,i)=>`<section><h2>${esc(s.heading)}</h2>${s.paragraphs.map(p=>`<p>${inline(p)}</p>`).join('')}${i===0?factTable(a):''}${a.visual&&i===1?visuals[a.visual](a):''}</section>`).join('');
+ const sections=a.sections.map((s,i)=>`<section><h2>${esc(s.heading)}</h2>${s.paragraphs.map(p=>`<p>${inline(p,a.exactPrompt===true)}</p>`).join('')}${i===0?factTable(a):''}${a.visual&&i===1?visuals[a.visual](a):''}</section>`).join('');
  const body=`<article class="guide-article"><section class="article-hero"><div class="reading"><nav class="crumbs" aria-label="Шлях до статті"><a href="/">Головна</a><span aria-hidden="true">/</span><a href="/blog">Блог</a><span aria-hidden="true">/</span><span aria-current="page">${esc(a.title)}</span></nav><p class="pill">${esc(groups.find(g=>g.id===a.topic).title)}</p><h1>${esc(a.title)}</h1><p class="lede">${esc(a.description)}</p>${buyerAnswer}<time datetime="${a.date}">${new Intl.DateTimeFormat('uk-UA',{dateStyle:'long',timeZone:'UTC'}).format(new Date(a.date))}</time>${a.dateModified&&a.dateModified!==a.date?`<p>Оновлено <time datetime="${a.dateModified}">${new Intl.DateTimeFormat('uk-UA',{dateStyle:'long',timeZone:'UTC'}).format(new Date(a.dateModified))}</time></p>`:''}<figure class="article-photo">${cover(a)}${a.imageCaption?`<figcaption>${esc(a.imageCaption)}</figcaption>`:''}</figure></div></section><div class="reading prose">${sections}${buyerNav}${hubLink(a)}${sources(a)}${related(a)}<aside class="order-box"><p class="eyebrow">Створіть свою картину</p><h2>Перетворіть улюблене фото на картину</h2><a class="button" href="${a.cta.href}">${esc(a.cta.label)} <span aria-hidden="true">→</span></a></aside><a class="back" href="/blog">← Усі статті</a></div></article>`;
  write('blog/'+a.slug+'.html',layout(a.title,a.description,rel(a),body,a));
 }
