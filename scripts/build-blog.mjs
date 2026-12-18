@@ -22,7 +22,7 @@ const articles=fs.readdirSync(path.join(root,'content/blog')).filter(f=>f.endsWi
  check(a&&['draft','published'].includes(a.status),'status');
  if(a.status==='draft')return [];
  check(typeof a.slug==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(a.slug)&&a.slug.length<=80&&a.slug!=='index'&&f===a.slug+'.json','slug');
- for(const [k,min,max] of [['title',10,95],['description',35,200]]) {
+ for(const [k,min,max] of [['title',10,a.exactPrompt===true?120:95],['description',35,200]]) {
   check(text(a[k],min,max)&&!seen[k].has(a[k].trim()),k);seen[k].add(a[k].trim());
  }
  check(text(a.keyword,3,160),'keyword');
@@ -33,7 +33,7 @@ const articles=fs.readdirSync(path.join(root,'content/blog')).filter(f=>f.endsWi
 
  check(/^\d{4}-\d{2}-\d{2}$/.test(a.date)&&Number.isFinite(Date.parse(a.date))&&new Date(a.date).toISOString().slice(0,10)===a.date&&a.date<=new Date().toISOString().slice(0,10),'date');
  if(a.dateModified!==undefined)check(typeof a.dateModified==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(a.dateModified)&&Number.isFinite(Date.parse(a.dateModified))&&new Date(a.dateModified).toISOString().slice(0,10)===a.dateModified&&a.dateModified>=a.date&&a.dateModified<=new Date().toISOString().slice(0,10),'dateModified');
- if(a.sources!==undefined)check(Array.isArray(a.sources)&&a.sources.length>0&&a.sources.length<=6&&a.sources.every(v=>v&&text(v.label,5,150)&&typeof v.url==='string'&&(/^https:\/\/(?:zakon\.rada\.gov\.ua|dpss\.gov\.ua|nipo\.gov\.ua|mfa\.gov\.ua|www\.ume\.in\.ua|brushme\.com\.ua|novaposhta\.ua|docs\.videolan\.me|www\.smofa\.org|love-podarunok\.vercel\.app)\/[A-Za-z0-9_.%?#/&=+:-]*$/.test(v.url)||/^https:\/\/www\.instagram\.com\/reel\/[A-Za-z0-9_-]+\/$/.test(v.url))),'sources');
+ if(a.sources!==undefined)check(Array.isArray(a.sources)&&a.sources.length>0&&a.sources.length<=6&&a.sources.every(v=>v&&text(v.label,5,150)&&typeof v.url==='string'&&(/^https:\/\/(?:zakon\.rada\.gov\.ua|dpss\.gov\.ua|nipo\.gov\.ua|mfa\.gov\.ua|www\.ume\.in\.ua|brushme\.com\.ua|cotmone\.com\.ua|moyakartina\.com|po-nomeram\.com\.ua|novaposhta\.ua|docs\.videolan\.me|www\.smofa\.org|love-podarunok\.vercel\.app)\/[A-Za-z0-9_.%?#/&=+:-]*$/.test(v.url)||/^https:\/\/www\.instagram\.com\/reel\/[A-Za-z0-9_-]+\/$/.test(v.url))),'sources');
  if(a.priceTableFromHomepage!==undefined)check(a.priceTableFromHomepage===true&&a.factTable===undefined,'homepage price source');
  if(a.factTable!==undefined){const t=a.factTable;check(t&&text(t.caption,5,150)&&Array.isArray(t.columns)&&t.columns.length>=2&&t.columns.length<=3&&t.columns.every(x=>text(x,2,80))&&Array.isArray(t.rows)&&t.rows.length>=2&&t.rows.length<=12&&t.rows.every(r=>Array.isArray(r)&&r.length===t.columns.length&&r.every(x=>text(x,2,160))),'factTable');}
  check(typeof a.image==='string'&&/^\/assets\/blog\/[a-z0-9]+(?:-[a-z0-9]+)*\.(?:svg|webp|png|jpg|jpeg)$/.test(a.image)&&fs.existsSync(path.join(root,a.image.slice(1)))&&text(a.imageAlt,8,180),'cover');
